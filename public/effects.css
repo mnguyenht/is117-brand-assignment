@@ -39,34 +39,6 @@
   position: relative;
 }
 
-html.unbox::before,
-html.unbox::after {
-  position: fixed;
-  z-index: 1000;
-  right: 0;
-  left: 0;
-  height: 50vh;
-  background: var(--color-paper) var(--texture-kraft);
-  pointer-events: none;
-  content: "";
-}
-
-html.unbox::before {
-  top: 0;
-  border-bottom: 14px solid var(--color-ink);
-  box-shadow: 0 8px 22px rgb(17 17 17 / 22%);
-  animation: unbox-top var(--unbox-ms) cubic-bezier(0.77, 0, 0.175, 1)
-    var(--unbox-hold) forwards;
-}
-
-html.unbox::after {
-  bottom: 0;
-  border-top: 14px solid var(--color-ink);
-  box-shadow: 0 -8px 22px rgb(17 17 17 / 22%);
-  animation: unbox-bottom var(--unbox-ms) cubic-bezier(0.77, 0, 0.175, 1)
-    var(--unbox-hold) forwards;
-}
-
 html.enter .site-header {
   animation: enter-fade 200ms var(--ease-out) backwards;
 }
@@ -171,18 +143,6 @@ html.enter .hang-tag {
   padding: var(--space-4);
 }
 
-@keyframes unbox-top {
-  to {
-    transform: translateY(-100%);
-  }
-}
-
-@keyframes unbox-bottom {
-  to {
-    transform: translateY(100%);
-  }
-}
-
 @keyframes enter-fade {
   from {
     opacity: 0;
@@ -230,8 +190,6 @@ html.enter .hang-tag {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.unbox::before,
-  html.unbox::after,
   html.enter .site-header,
   html.enter [data-enter],
   html.enter h1 .label-tape,
