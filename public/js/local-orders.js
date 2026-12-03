@@ -49,3 +49,5 @@ export function getLocalOrder(id) {
 }
 
 export const listLocalOrders = () => readAll();
+
+export const orderReference = (order) => order.id.slice(0, 8).toUpperCase();

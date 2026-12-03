@@ -2,7 +2,11 @@ import { LIVE_MODE } from "./config.js";
 import { formatPrice } from "./cart.js";
 import { initCart } from "./cart-store.js";
 import { loadOrder } from "./backend.js";
-import { getLocalOrder } from "./local-orders.js";
+import {
+  getLocalOrder,
+  listLocalOrders,
+  orderReference,
+} from "./local-orders.js";
 import { startHeader } from "./site-header.js";
 
 function makeSummaryLine(size, qty) {
@@ -21,6 +25,7 @@ function makeSummaryLine(size, qty) {
 const id = new URLSearchParams(window.location.search).get("id");
 const message = document.querySelector("#order-message");
 const details = document.querySelector("#order-details");
+const history = document.querySelector("#order-history");
 
 function showNotFound() {
   message.hidden = false;
@@ -46,6 +51,31 @@ function addAddress(container, shipping) {
   }
 }
 
+function renderHistory() {
+  history.hidden = false;
+  const list = history.querySelector("#order-history-list");
+  const orders = listLocalOrders();
+  if (!orders.length) {
+    const p = document.createElement("p");
+    p.textContent = "No demo orders in this browser yet.";
+    list.replaceWith(p);
+    return;
+  }
+  for (const order of orders) {
+    const li = document.createElement("li");
+    li.className = "order-history-entry";
+    const a = document.createElement("a");
+    a.href = `order.html?id=${encodeURIComponent(order.id)}`;
+    const lines = order.items
+      .map(({ size, qty }) => `Size ${size} × ${qty}`)
+      .join(" · ");
+    const date = new Date(order.created_at).toLocaleDateString();
+    a.textContent = `${orderReference(order)} · ${lines} · ${formatPrice(order.subtotal_cents)} · ${date}`;
+    li.append(a);
+    list.append(li);
+  }
+}
+
 startHeader();
 await initCart();
 let order = null;
@@ -56,13 +86,11 @@ if (id) {
     order = null;
   }
 }
-if (!order) {
+if (!order && (id || LIVE_MODE)) {
   showNotFound();
-} else {
+} else if (order) {
   details.hidden = false;
-  document.querySelector("#order-number").textContent = order.id
-    .slice(0, 8)
-    .toUpperCase();
+  document.querySelector("#order-number").textContent = orderReference(order);
   const lines = document.querySelector("#order-lines");
   for (const { size, qty } of order.items) {
     lines.append(makeSummaryLine(size, qty));
@@ -103,3 +131,4 @@ if (!order) {
     }
   }
 }
+if (!LIVE_MODE) renderHistory();

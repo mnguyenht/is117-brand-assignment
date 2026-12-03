@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="intro-gate.js"></script>
+    <meta
+      name="description"
+      content="Help for the Standard Issue demo store."
+    />
+    <title>Help — Standard Issue</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="store.css" />
+    <link rel="stylesheet" href="effects.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header wrap">
+      <a
+        class="brand-link"
+        href="index.html"
+        aria-label="Standard Issue storefront home"
+        ><img
+          class="wordmark"
+          src="assets/standard-issue-wordmark.svg"
+          alt="Standard Issue"
+          width="210"
+          height="36"
+      /></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link" href="index.html">Shop</a
+        ><a class="nav-link" href="styleguide.html">Style guide</a
+        ><a class="nav-link" href="studio.html"
+          >Studio <span aria-hidden="true">↗</span></a
+        >
+      </nav>
+      <div class="header-actions">
+        <a id="account-link" class="nav-link" href="account.html">Account</a
+        ><a
+          class="bag-link"
+          href="index.html#demo-bag"
+          aria-label="Demo bag, 0 items"
+          ><span class="bag-label">Demo bag</span
+          ><span id="bag-count" class="bag-count">0</span></a
+        >
+      </div>
+    </header>
+    <main id="main" class="store-page help-page wrap">
+      <h1><span class="label-tape">Help.</span></h1>
+      <section class="help-section">
+        <p class="demo-policy">Demo policy</p>
+        <h2>Delivery.</h2>
+        <p>
+          Nothing ships. This is a class demo store: no order is charged or
+          sent.
+        </p>
+      </section>
+      <section class="help-section">
+        <p class="demo-policy">Demo policy</p>
+        <h2>Returns.</h2>
+        <p>
+          Nothing ships, so there is nothing to return. A real store would state
+          its return window here.
+        </p>
+      </section>
+      <section class="help-section">
+        <p class="demo-policy">Demo policy</p>
+        <h2>Contact.</h2>
+        <p>
+          This store is a class project, so there is no customer service line.
+          Questions about the project go to its
+          <a href="https://github.com/mnguyenht/is117-brand-assignment"
+            >GitHub repository</a
+          >.
+        </p>
+      </section>
+    </main>
+    <aside class="starter-notice" aria-label="Demo information">
+      <span
+        ><strong>Demo store.</strong> A classroom project with fictional product
+        data. Nothing is sold here.</span
+      ><a href="studio.html">Studio brief <span aria-hidden="true">↗</span></a>
+    </aside>
+    <footer class="site-footer wrap">
+      <p>
+        Standard Issue <span class="footer-separator"> / </span> IS117 Brand
+        Studio demo
+      </p>
+      <a href="https://github.com/kaw393939/is117-brand-studio#readme"
+        >Project README <span aria-hidden="true">↗</span></a
+      >
+    </footer>
+    <script type="module">
+      import { startHeader } from "./js/site-header.js";
+      startHeader();
+    </script>
+  </body>
+</html>
