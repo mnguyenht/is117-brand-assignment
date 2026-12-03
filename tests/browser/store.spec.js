@@ -161,7 +161,7 @@ test("positive: complete offline demo order", async ({ page }) => {
   await page.locator("#city").fill("Newark");
   await page.locator("#postalCode").fill("07102");
   await page.locator("#country").fill("United States");
-  await page.getByRole("button", { name: "Continue to payment" }).click();
+  await page.getByRole("button", { name: "Review order" }).click();
   await expect(page).toHaveURL(/payment\.html$/);
   await expect(page.locator("input, select, textarea")).toHaveCount(0);
   await page.getByRole("button", { name: "Place demo order · $30.00" }).click();
@@ -181,7 +181,7 @@ test("negative: empty checkout form shows five errors and focuses name", async (
   await addSize(page, "M");
   await signInDemo(page);
   await page.goto("/checkout.html");
-  await page.getByRole("button", { name: "Continue to payment" }).click();
+  await page.getByRole("button", { name: "Review order" }).click();
   await expect(page.locator(".field-error:visible")).toHaveCount(5);
   await expect(page).toHaveURL(/checkout\.html$/);
   await expect(page.locator("#fullName")).toBeFocused();
@@ -454,7 +454,7 @@ test("positive: guest orders M times 2 and history survives reload", async ({
     email: "alex@example.test",
   }))
     await page.locator(`#${id}`).fill(value);
-  await page.getByRole("button", { name: "Continue to payment" }).click();
+  await page.getByRole("button", { name: "Review order" }).click();
   await page.locator("#place-order").click();
   const reference = await page.locator("#order-number").textContent();
   await expect(page.locator("#order-total")).toHaveText("$30.00");
@@ -480,9 +480,15 @@ test("negative: guest email is required and no order is saved", async ({
     country: "United States",
   }))
     await page.locator(`#${id}`).fill(value);
-  await page.getByRole("button", { name: "Continue to payment" }).click();
+  await page.getByRole("button", { name: "Review order" }).click();
   await expect(page.locator("#email-error")).toHaveText(
     "Please enter your email.",
+  );
+  // Peer feedback (research #9): the same malformed email as version B.
+  await page.locator("#email").fill("alex@example");
+  await page.getByRole("button", { name: "Review order" }).click();
+  await expect(page.locator("#email-error")).toHaveText(
+    "Please enter a valid email, like alex@example.test.",
   );
   await expect(page).toHaveURL(/checkout\.html$/);
   expect(
