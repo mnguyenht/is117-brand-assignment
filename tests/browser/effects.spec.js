@@ -82,23 +82,38 @@ test("no page has the retired page-wide grid", async ({ page }) => {
   }
 });
 
-test("unboxing runs once in a tab and heading becomes visible", async ({
+// Learner feedback (Build, #16): the box-opening intro was removed.
+test("no box-opening intro covers the first page of a visit", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.addInitScript(() => {
-    sessionStorage.setItem(
-      "si:tune-overrides",
-      JSON.stringify({ "--unbox-hold": "5000ms" }),
-    );
-  });
   await page.goto("/");
-  await expect(page.locator("html")).toHaveClass(/unbox/);
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible({
-    timeout: 2000,
-  });
-  await page.reload();
-  await expect(page.locator("html")).not.toHaveClass(/unbox/);
+  expect(
+    await page.evaluate(() =>
+      document.documentElement.classList.contains("unbox"),
+    ),
+  ).toBe(false);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
+// Learner feedback (Build, #16): the headline's label-tape wipe must be
+// seen, so the whole heading no longer fades in on top of it.
+test("headline tape wipe plays without a whole-heading fade", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (const route of ["/", "/checkout.html"]) {
+    await page.goto(route);
+    const motion = await page.evaluate(() => {
+      const heading = document.querySelector("h1");
+      return {
+        heading: getComputedStyle(heading).animationName,
+        tape: getComputedStyle(heading.querySelector(".label-tape"))
+          .animationName,
+      };
+    });
+    expect(motion, route).toEqual({ heading: "none", tape: "enter-tape" });
+  }
 });
 
 test("reduced motion never adds intro classes", async ({ page }) => {
