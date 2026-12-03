@@ -60,6 +60,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/configure-pages@v6
+      # Pages hosts both Build versions as the offline demo: guest checkout,
+      # orders kept in the visitor's browser. Vercel keeps the live accounts.
+      - name: Use the offline demo config on Pages
+        run: |
+          printf '%s\n' \
+            'export const CONFIG = { supabaseUrl: "", supabaseAnonKey: "" };' \
+            'export const LIVE_MODE = false;' > public/js/config.js
       - uses: actions/upload-pages-artifact@v5
         with:
           path: public

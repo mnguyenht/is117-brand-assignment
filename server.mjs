@@ -27,7 +27,8 @@ const offlineConfig = `export const CONFIG = { supabaseUrl: "", supabaseAnonKey:
 export const LIVE_MODE = false;
 `;
 
-// Local server only. GitHub Pages serves the unchanged public/ files.
+// Local server only. GitHub Pages serves public/ with the same offline config
+// (see the publish job in .github/workflows/check-and-publish.yml).
 export function createApp({
   development = false,
   offline = false,
