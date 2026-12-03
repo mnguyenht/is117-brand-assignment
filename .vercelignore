@@ -5,6 +5,9 @@ server.mjs
 dev-reload.mjs
 # Local-only tuning page.
 public/tune.html
+# Build version B saves orders in the browser only, so it lives on GitHub Pages.
+public/receipt.html
+public/js/receipt-page.js
 public/js/tune.js
 tests
 docs

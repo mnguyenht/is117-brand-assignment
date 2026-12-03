@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validateShipping } from "../../public/js/checkout-rules.js";
+import {
+  validateEmail,
+  validateShipping,
+} from "../../public/js/checkout-rules.js";
 
 const good = {
   fullName: "Alex Doe",
@@ -62,4 +65,22 @@ test("overlong answers are rejected", () => {
   const result = validateShipping({ ...good, address: "x".repeat(201) });
   assert.equal(result.ok, false);
   assert.ok(result.errors.address);
+});
+
+test("email validation accepts a complete address", () => {
+  assert.equal(validateEmail("alex@example.test"), "");
+});
+
+test("email validation explains missing and malformed addresses", () => {
+  assert.equal(validateEmail(""), "Please enter your email.");
+  for (const email of [
+    "alex@",
+    "alex example.test",
+    `${"a".repeat(242)}@example.test`,
+  ]) {
+    assert.equal(
+      validateEmail(email),
+      "Please enter a valid email, like alex@example.test.",
+    );
+  }
 });

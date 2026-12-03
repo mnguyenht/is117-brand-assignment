@@ -58,10 +58,32 @@
         </ol>
       </nav>
       <h1><span class="label-tape">Almost there.</span></h1>
-      <p class="page-lede">Check your order, then place it below.</p>
+      <p class="page-lede">Check your order, then place it.</p>
       <div id="payment-content" class="payment-column">
         <section id="payment-message" class="shipping-panel" hidden></section>
         <div id="payment-details" hidden>
+          <!-- Learner feedback (Build, #16): the button comes first so it is
+               visible without scrolling; the order and address follow. -->
+          <section class="confirm-order" aria-label="Place your order">
+            <button id="place-order" class="button place-order" type="button">
+              Place demo order
+            </button>
+            <p class="confirm-note">
+              Nothing is charged. This is a demo store.
+            </p>
+          </section>
+          <p
+            id="payment-status"
+            class="visually-hidden-or-help"
+            role="status"
+          ></p>
+          <p
+            id="payment-error"
+            class="field-error"
+            role="alert"
+            tabindex="-1"
+            hidden
+          ></p>
           <section
             id="order-summary"
             class="summary-receipt"
@@ -91,26 +113,6 @@
             </div>
             <div id="shipping-address"></div>
           </section>
-          <section class="confirm-order" aria-label="Place your order">
-            <button id="place-order" class="button place-order" type="button">
-              Place demo order
-            </button>
-            <p class="confirm-note">
-              Nothing is charged. This is a demo store.
-            </p>
-          </section>
-          <p
-            id="payment-status"
-            class="visually-hidden-or-help"
-            role="status"
-          ></p>
-          <p
-            id="payment-error"
-            class="field-error"
-            role="alert"
-            tabindex="-1"
-            hidden
-          ></p>
         </div>
       </div>
     </main>

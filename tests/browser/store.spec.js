@@ -78,6 +78,9 @@ async function openRealLayout(page, route) {
     return page.locator("#order-number");
   }
   await page.goto(route);
+  if (route === "/help.html") {
+    return page.getByRole("heading", { name: "Help." });
+  }
   return page.locator(
     route === "/checkout.html" ? "#fullName" : "#place-order",
   );
@@ -161,10 +164,10 @@ test("positive: complete offline demo order", async ({ page }) => {
   await page.getByRole("button", { name: "Continue to payment" }).click();
   await expect(page).toHaveURL(/payment\.html$/);
   await expect(page.locator("input, select, textarea")).toHaveCount(0);
-  await page.getByRole("button", { name: "Place demo order · $56.00" }).click();
+  await page.getByRole("button", { name: "Place demo order · $30.00" }).click();
   await expect(page).toHaveURL(/order\.html\?id=/);
   await expect(page.locator("#order-number")).toHaveText(/^[A-F0-9]{8}$/);
-  await expect(page.locator("#order-total")).toContainText("$56.00");
+  await expect(page.locator("#order-total")).toContainText("$30.00");
   await expect(page.locator("#email-status")).toHaveText(
     "Offline demo: no email is sent.",
   );
@@ -303,6 +306,8 @@ for (const route of [
   "/signup.html",
   "/forgot.html",
   "/reset.html",
+  "/receipt.html",
+  "/help.html",
 ]) {
   test(`store page integrity and accessibility: ${route}`, async ({ page }) => {
     await reset(page);
@@ -362,14 +367,12 @@ test("demo account changes the header and can sign out", async ({ page }) => {
   await expect(page.locator("#account-link")).toHaveText("Sign in");
 });
 
-test("signed-out checkout requires sign in and has no form", async ({
-  page,
-}) => {
+test("offline signed-out checkout opens as a guest", async ({ page }) => {
   await reset(page);
   await addSize(page, "M");
   await page.goto("/checkout.html");
-  await expect(page.getByText("Sign in to check out.")).toBeVisible();
-  await expect(page.locator("form")).toHaveCount(0);
+  await expect(page.locator("#shipping-form")).toBeVisible();
+  await expect(page.locator("#email-field")).toBeVisible();
 });
 
 test("negative: a signed-out shopper never sees the checkout form, even for a moment", async ({
@@ -388,7 +391,8 @@ test("negative: a signed-out shopper never sees the checkout form, even for a mo
   await page.locator("#order-summary").waitFor({ state: "attached" });
   expect(await page.locator("#shipping-form").isVisible()).toBe(false);
   expect(await page.locator("#order-summary").isVisible()).toBe(false);
-  await expect(page.getByText("Sign in to check out.")).toBeVisible();
+  await expect(page.locator("#shipping-form")).toBeVisible();
+  await expect(page.locator("#order-summary")).toBeVisible();
 });
 
 test("negative: payment details stay hidden until the page knows they apply", async ({
@@ -432,5 +436,140 @@ test("bag rows have thumbnails and a live checkout total", async ({ page }) => {
   await addSize(page, "M", 2);
   await expect(page.locator("#bag-items img")).toHaveCount(1);
   await expect(page.locator("#bag-items")).toContainText("Size M · Quantity 2");
-  await expect(page.locator("#checkout-link")).toHaveText("Check out · $56.00");
+  await expect(page.locator("#checkout-link")).toHaveText("Check out · $30.00");
+});
+
+test("positive: guest orders M times 2 and history survives reload", async ({
+  page,
+}) => {
+  await reset(page);
+  await addSize(page, "M", 2);
+  await page.goto("/checkout.html");
+  for (const [id, value] of Object.entries({
+    fullName: "Alex Doe",
+    address: "12 Main Street",
+    city: "Newark",
+    postalCode: "07102",
+    country: "United States",
+    email: "alex@example.test",
+  }))
+    await page.locator(`#${id}`).fill(value);
+  await page.getByRole("button", { name: "Continue to payment" }).click();
+  await page.locator("#place-order").click();
+  const reference = await page.locator("#order-number").textContent();
+  await expect(page.locator("#order-total")).toHaveText("$30.00");
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Demo order history." }),
+  ).toBeVisible();
+  await expect(page.locator("#order-history")).toContainText(reference);
+  await expect(page.locator("#order-history")).toContainText("$30.00");
+});
+
+test("negative: guest email is required and no order is saved", async ({
+  page,
+}) => {
+  await reset(page);
+  await addSize(page, "M");
+  await page.goto("/checkout.html");
+  for (const [id, value] of Object.entries({
+    fullName: "Alex Doe",
+    address: "12 Main Street",
+    city: "Newark",
+    postalCode: "07102",
+    country: "United States",
+  }))
+    await page.locator(`#${id}`).fill(value);
+  await page.getByRole("button", { name: "Continue to payment" }).click();
+  await expect(page.locator("#email-error")).toHaveText(
+    "Please enter your email.",
+  );
+  await expect(page).toHaveURL(/checkout\.html$/);
+  expect(
+    await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("standard-issue:orders") ?? "[]"),
+    ),
+  ).toEqual([]);
+});
+
+test("fit guide has its caption and four rows", async ({ page }) => {
+  await page.goto("/");
+  const table = page.getByRole("table", {
+    name: "Fit guide (demo sample measurements)",
+  });
+  await expect(table).toBeVisible();
+  await expect(table.locator("tbody tr")).toHaveCount(4);
+});
+
+test("help is reachable from shop and checkout", async ({ page }) => {
+  await reset(page);
+  await page.getByRole("link", { name: "Help", exact: true }).click();
+  for (const name of ["Delivery.", "Returns.", "Contact."])
+    await expect(
+      page.getByRole("heading", { name }).locator(".."),
+    ).toContainText("Demo policy");
+  await addSize(page, "M");
+  await page.goto("/checkout.html");
+  await page.getByRole("link", { name: "Help", exact: true }).click();
+  await expect(page).toHaveURL(/help\.html$/);
+});
+
+test("version B places M times 2 and lists the order", async ({ page }) => {
+  await reset(page);
+  await page.goto("/receipt.html");
+  await expect(page.locator("#receipt-line")).toHaveText(
+    "White T-shirt · Pick a size × 1",
+  );
+  await page.locator('input[name="size"][value="M"]').check();
+  await page.locator("#quantity").fill("2");
+  await expect(page.locator("#receipt-line")).toHaveText(
+    "White T-shirt · Size M × 2",
+  );
+  await expect(page.locator("#receipt-total")).toHaveText("$30.00");
+  await expect(page.locator("#place-order")).toContainText("$30.00");
+  for (const [id, value] of Object.entries({
+    fullName: "Alex Doe",
+    address: "12 Main Street",
+    city: "Newark",
+    postalCode: "07102",
+    country: "United States",
+    email: "alex@example.test",
+  }))
+    await page.locator(`#${id}`).fill(value);
+  await page.locator("#place-order").click();
+  await expect(page.locator("#receipt-reference")).toHaveText(
+    /^Reference [A-F0-9]{8}$/,
+  );
+  await expect(page.locator("#receipt-confirmed-total")).toHaveText("$30.00");
+  const ref = (await page.locator("#receipt-reference").textContent()).replace(
+    "Reference ",
+    "",
+  );
+  await page.goto("/order.html");
+  await expect(page.locator("#order-history")).toContainText(ref);
+  await expect(page.locator("#order-history")).toContainText("$30.00");
+});
+
+test("version B rejects missing size and quantities outside 1 to 10", async ({
+  page,
+}) => {
+  await reset(page);
+  await page.goto("/receipt.html");
+  await page.locator("#place-order").click();
+  await expect(page.locator("#size-error")).toHaveText(
+    "Please pick a shirt size.",
+  );
+  await page.locator('input[name="size"][value="M"]').check();
+  for (const value of ["0", "11"]) {
+    await page.locator("#quantity").fill(value);
+    await page.locator("#place-order").click();
+    await expect(page.locator("#quantity-error")).toHaveText(
+      "Choose a quantity from 1 to 10.",
+    );
+    expect(
+      await page.evaluate(() =>
+        JSON.parse(localStorage.getItem("standard-issue:orders") ?? "[]"),
+      ),
+    ).toEqual([]);
+  }
 });

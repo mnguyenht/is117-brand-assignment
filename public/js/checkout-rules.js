@@ -30,3 +30,12 @@ export function validateShipping(input = {}) {
   }
   return { ok: Object.keys(errors).length === 0, errors, value };
 }
+
+export function validateEmail(text) {
+  const value = String(text ?? "").trim();
+  if (!value) return "Please enter your email.";
+  if (value.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    return "Please enter a valid email, like alex@example.test.";
+  }
+  return "";
+}
